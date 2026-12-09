@@ -1,10 +1,7 @@
-Akiiu’s Christmas – Version 4
+Akiiu's Christmas V6 — 4 ảnh, 1 video, nhạc nền.
+Mở thư mục này trong VS Code, chuột phải index.html > Open with Live Server. Thêm ?preview=1 vào URL localhost để thử trước ngày 25/12/2026.
+Bấm Cùng xem cây thông nha!! và cấp quyền camera.
+Thả lỏng tay (không xòe hết ngón) rồi đưa sang trái/phải để xoay cây; chụm ngón cái và trỏ để khám phá một đốm ngẫu nhiên; xòe cả bàn tay để phóng to ảnh/video đang sáng; nắm tay để quay về cây; hai tay tạo trái tim để mở thiệp. Có thể kéo cây bằng chuột/chạm và bấm đốm sáng nếu không bật camera; thiệp vẫn chỉ mở bằng trái tim.
+Đưa nội dung thư mục lên GitHub Pages (main / root). Ảnh và video là tài nguyên công khai nếu dùng website công khai.
 
-Album: 4 ảnh PNG và 1 video MP4 (images/video.mp4). Ảnh bìa video: images/video-poster.jpg.
-
-Mở video bằng cách chọn ô thứ 5, bấm vào khung hoặc chụm ngón cái và ngón trỏ khi đang bật camera. Bấm nút phát trên trình phát. Nhạc nền vẫn có nút bật/tắt riêng.
-
-Xem thử: mở CMD trong thư mục chứa index.html, chạy python -m http.server 8000 và truy cập http://localhost:8000/?preview=1 .
-
-GitHub Pages: tải nội dung thư mục lên repository, Settings > Pages > Deploy from a branch > main > / (root) > Save. Website tự mở lúc 00:00 25/12/2026 giờ Việt Nam.
-Lưu ý: GitHub Pages công khai nội dung; đếm ngược phía trình duyệt không bảo vệ file ảnh/video khỏi người truy cập trực tiếp.
+Video: xòe tay để mở và tự động phát từ đầu, tạm dừng nhạc nền. Nắm tay hoặc đóng khung để dừng video và tiếp tục nhạc nền tại vị trí cũ (nếu trước đó đang bật). Nếu trình duyệt chặn autoplay có tiếng, bấm nút ▶ trên video.

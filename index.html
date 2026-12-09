@@ -28,9 +28,10 @@
 <p class="subtitle">Một cây thông nhỏ, vài điều ngọt ngào và cả một mùa đông dành riêng cho em.</p>
 <button class="primary" id="cameraBtn" type="button"><span>✧</span> Cùng xem cây thông nha!!</button>
 <p class="privacy" id="cameraStatus" role="status">Camera là tùy chọn · xử lý ngay trên thiết bị</p>
-<div class="gesture-guide" id="gestureGuide" aria-label="Hướng dẫn cử chỉ" hidden><div class="guide-title">PHÉP MÀU TỪ ĐÔI TAY <span>04 CỬ CHỈ</span></div>
-<div class="gesture"><span class="gesture-icon">✋</span><span><b>Xòe bàn tay</b><small>Bung quà và mở album</small></span></div>
-<div class="gesture"><span class="gesture-icon">👌</span><span><b>Chụm ngón cái & trỏ</b><small>Phóng to ảnh đang chọn</small></span></div>
+<div class="gesture-guide" id="gestureGuide" aria-label="Hướng dẫn cử chỉ" hidden><div class="guide-title">PHÉP MÀU TỪ ĐÔI TAY <span>05 CỬ CHỈ</span></div>
+<div class="gesture"><span class="gesture-icon">✋</span><span><b>Xòe bàn tay</b><small>Phóng to kỷ niệm đang sáng</small></span></div>
+<div class="gesture"><span class="gesture-icon">👌</span><span><b>Chụm ngón cái & trỏ</b><small>Khám phá một đốm sáng bất ngờ</small></span></div>
+<div class="gesture"><span class="gesture-icon">↔</span><span><b>Di chuyển tay trái / phải</b><small>Thả lỏng ngón tay, xoay để chọn</small></span></div>
 <div class="gesture"><span class="gesture-icon">✊</span><span><b>Nắm bàn tay</b><small>Trở về cây thông</small></span></div>
 <div class="gesture"><span class="gesture-icon">🫶</span><span><b>Tạo trái tim bằng hai tay</b><small>Mở thiệp Giáng Sinh bí mật</small></span></div></div>
 </section>
@@ -39,14 +40,15 @@
 <div class="stage-glow"></div><canvas id="scene" aria-hidden="true"></canvas>
 
 <div id="cameraBox" class="camera-box" hidden><video id="video" playsinline muted autoplay></video><span id="trackingLabel">Đang tìm bàn tay…</span></div>
-<div id="album" class="album" hidden><div class="album-label">♡ &nbsp; NHỮNG KHOẢNH KHẮC CỦA TỤI MÌNH</div><div class="album-cards" id="albumCards"></div><div class="album-nav"><button id="prevPhoto" type="button" aria-label="Ảnh trước">‹</button><span id="photoCounter">01 / 05</span><button id="nextPhoto" type="button" aria-label="Ảnh sau">›</button></div><p class="album-hint">Di chuyển tay trái / phải để chọn · Chụm ngón để mở ảnh hoặc video</p></div>
-<div class="stage-controls" id="controls" hidden><button data-action="tree" type="button" aria-pressed="true"><span>🎄</span>Cây thông</button><button data-action="album" type="button" aria-pressed="false"><span>🎁</span>Album</button></div>
+<div id="memoryDots" class="memory-dots" hidden></div>
+<div id="startHint" class="start-hint" hidden>✦<br>Bấm bắt đầu để thắp sáng cây thông</div>
+<div id="treeHint" class="tree-hint" hidden>Thả lỏng tay và đưa sang trái / phải · Xòe tay để mở kỷ niệm</div>
 <div id="lockedPill" class="locked-pill">✦ &nbsp; Một điều bất ngờ đang chờ em</div>
 </section>
 </main>
 <footer><span id="previewFlag" hidden>CHẾ ĐỘ XEM THỬ · LOCALHOST</span></footer>
 </div>
-<dialog id="photoDialog" class="photo-dialog"><button class="close-dialog" data-close="photoDialog" aria-label="Đóng ảnh">×</button><div id="largePhoto" class="large-photo"></div><div class="photo-bottom"><button id="largePrev" aria-label="Ảnh trước">‹</button><p id="largeCaption"></p><button id="largeNext" aria-label="Ảnh sau">›</button></div></dialog>
+<dialog id="photoDialog" class="photo-dialog"><button class="close-dialog" data-close="photoDialog" aria-label="Đóng ảnh">×</button><div id="largePhoto" class="large-photo"></div><div class="photo-bottom"><p id="largeCaption"></p></div></dialog>
 <dialog id="cardDialog" class="card-dialog"><button class="close-dialog" data-close="cardDialog" aria-label="Đóng thiệp">×</button><div class="card-border"><div class="card-top">✦ &nbsp; CHRISTMAS LETTER &nbsp; ✦</div><div class="card-heart">♡</div><p class="card-to">Gửi Thanh Tuyền của anh,</p><h2>Akiiu <span>♥</span></h2><div class="card-rule">✧</div><p>Giáng Sinh này, anh chẳng cần xin ông già Noel thêm món quà nào nữa, vì anh đã có em rồi.</p><p>Chúc Akiiu của anh luôn vui vẻ, bình an và được yêu thương thật nhiều. Mong rằng mùa đông năm nay, và cả những mùa đông sau, anh vẫn được nắm tay em.</p><p class="card-sign">Merry Christmas, bé yêu!<br><span>Thương em nhiều lắm ♡</span></p><div class="card-date">25 DECEMBER 2026</div></div></dialog>
 <audio id="bgMusic" src="audio.mp3" loop preload="none"></audio>
 </body></html>
