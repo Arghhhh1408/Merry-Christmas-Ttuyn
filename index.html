@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#fff0f3">
+<title>Akiiu's Christmas · 2026</title>
+<meta name="description" content="Một mùa Giáng Sinh dành riêng cho Akiiu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='27'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="shell">
+<header class="topbar"><div class="title-block"><p class="mini-title">Christmas for Thanh Tuyền</p><h2 class="top-title">Akiiu's Christmas</h2></div><div class="top-right"><span class="date-chip"><span class="tiny-dot"></span> 25.12.2026</span><button class="music-btn" id="musicBtn" type="button" aria-label="Bật nhạc" aria-pressed="false"><span id="musicIcon">♫</span><span id="musicText">Nhạc nền</span></button></div></header>
+<main class="layout">
+<section class="intro" id="countdown" aria-label="Đếm ngược đến Giáng Sinh">
+<div class="eyebrow"><span>✦</span> MỘT BÍ MẬT NHỎ DÀNH CHO EM</div>
+<h1>Đếm ngược ngày<br>đến <em>Giáng Sinh</em></h1>
+<div class="count-number" aria-live="polite"><span>Còn</span><strong id="days">–</strong><span>ngày</span></div>
+<p class="count-exact" id="exactTime">00 giờ · 00 phút · 00 giây</p>
+<div class="progress-track" aria-hidden="true"><div id="progressFill"></div></div>
+<p class="joke">Ông già Noel đang gói quà, Akiiu đừng hối nha, hối nữa là ông trừ mất một cái ôm đó! <span>♡</span></p>
+<div class="sealed"><span class="lock-symbol">🔒</span><div><b>Món quà đang được niêm phong</b><small>Mở lúc 00:00, ngày 25/12/2026 · giờ Việt Nam</small></div></div>
+</section>
+<section class="intro" id="experience" hidden>
+<div class="eyebrow"><span>✦</span> A LITTLE MAGIC, JUST FOR YOU</div>
+<h1>Merry Christmas,<br><em>Akiiu!</em></h1>
+<p class="subtitle">Một cây thông nhỏ, vài điều ngọt ngào và cả một mùa đông dành riêng cho em.</p>
+<button class="primary" id="cameraBtn" type="button"><span>✧</span> Cùng xem cây thông nha!!</button>
+<p class="privacy" id="cameraStatus" role="status">Camera là tùy chọn · xử lý ngay trên thiết bị</p>
+<div class="gesture-guide" id="gestureGuide" aria-label="Hướng dẫn cử chỉ" hidden><div class="guide-title">PHÉP MÀU TỪ ĐÔI TAY <span>04 CỬ CHỈ</span></div>
+<div class="gesture"><span class="gesture-icon">✋</span><span><b>Xòe bàn tay</b><small>Bung quà và mở album</small></span></div>
+<div class="gesture"><span class="gesture-icon">👌</span><span><b>Chụm ngón cái & trỏ</b><small>Phóng to ảnh đang chọn</small></span></div>
+<div class="gesture"><span class="gesture-icon">✊</span><span><b>Nắm bàn tay</b><small>Trở về cây thông</small></span></div>
+<div class="gesture"><span class="gesture-icon">🫶</span><span><b>Tạo trái tim bằng hai tay</b><small>Mở thiệp Giáng Sinh bí mật</small></span></div></div>
+</section>
+<section class="stage" aria-label="Khung cảnh Giáng Sinh">
+<div class="stage-top"><span class="stage-label"><i></i><span id="stageStatus">SANTA'S WORKSHOP</span></span><span class="stage-edition">01 / WINTER 2026</span></div>
+<div class="stage-glow"></div><canvas id="scene" aria-hidden="true"></canvas>
+
+<div id="cameraBox" class="camera-box" hidden><video id="video" playsinline muted autoplay></video><span id="trackingLabel">Đang tìm bàn tay…</span></div>
+<div id="album" class="album" hidden><div class="album-label">♡ &nbsp; NHỮNG KHOẢNH KHẮC CỦA TỤI MÌNH</div><div class="album-cards" id="albumCards"></div><div class="album-nav"><button id="prevPhoto" type="button" aria-label="Ảnh trước">‹</button><span id="photoCounter">01 / 05</span><button id="nextPhoto" type="button" aria-label="Ảnh sau">›</button></div><p class="album-hint">Di chuyển tay trái / phải để chọn · Chụm ngón để mở ảnh hoặc video</p></div>
+<div class="stage-controls" id="controls" hidden><button data-action="tree" type="button" aria-pressed="true"><span>🎄</span>Cây thông</button><button data-action="album" type="button" aria-pressed="false"><span>🎁</span>Album</button></div>
+<div id="lockedPill" class="locked-pill">✦ &nbsp; Một điều bất ngờ đang chờ em</div>
+</section>
+</main>
+<footer><span id="previewFlag" hidden>CHẾ ĐỘ XEM THỬ · LOCALHOST</span></footer>
+</div>
+<dialog id="photoDialog" class="photo-dialog"><button class="close-dialog" data-close="photoDialog" aria-label="Đóng ảnh">×</button><div id="largePhoto" class="large-photo"></div><div class="photo-bottom"><button id="largePrev" aria-label="Ảnh trước">‹</button><p id="largeCaption"></p><button id="largeNext" aria-label="Ảnh sau">›</button></div></dialog>
+<dialog id="cardDialog" class="card-dialog"><button class="close-dialog" data-close="cardDialog" aria-label="Đóng thiệp">×</button><div class="card-border"><div class="card-top">✦ &nbsp; CHRISTMAS LETTER &nbsp; ✦</div><div class="card-heart">♡</div><p class="card-to">Gửi Thanh Tuyền của anh,</p><h2>Akiiu <span>♥</span></h2><div class="card-rule">✧</div><p>Giáng Sinh này, anh chẳng cần xin ông già Noel thêm món quà nào nữa, vì anh đã có em rồi.</p><p>Chúc Akiiu của anh luôn vui vẻ, bình an và được yêu thương thật nhiều. Mong rằng mùa đông năm nay, và cả những mùa đông sau, anh vẫn được nắm tay em.</p><p class="card-sign">Merry Christmas, bé yêu!<br><span>Thương em nhiều lắm ♡</span></p><div class="card-date">25 DECEMBER 2026</div></div></dialog>
+<audio id="bgMusic" src="audio.mp3" loop preload="none"></audio>
+</body></html>
