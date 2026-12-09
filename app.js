@@ -21,24 +21,22 @@ music.volume=.65;music.addEventListener('play',musicUI);music.addEventListener('
 // Five memories occupy persistent, randomly assigned positions on the rotating tree.
 let angleTarget=0, handAnchor=null, filteredX=null, trackingTime=0, lastMotion=0, turnLockUntil=0, drag=null, recent=[];
 const dotLayer=$('memoryDots');
-// Keep thumbnails hidden until the next deliberate exploration.
-function showMemoryPreviews(show){dotLayer.classList.remove('show-previews');}
 const shuffled=CONFIG.media.map((_,i)=>i);
 for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
 const phase=Math.random()*Math.PI*2;
 const memories=shuffled.map((index,i)=>{
  const item=CONFIG.media[index], angle=phase+i*Math.PI*2/5, y=[-15,8,-4,18,-9][i], r=(1-(y+32)/72)*31+2.5;
  const el=document.createElement('button');el.type='button';el.className='memory-dot';el.setAttribute('aria-label',`Mở ${item.caption}`);
- const thumb=document.createElement('span');thumb.className='memory-thumb';const img=new Image();img.src=item.poster||item.src;img.alt='';img.decoding='async';thumb.append(img);
- if(item.type==='video'){const play=document.createElement('span');play.className='memory-play';play.textContent='▶';thumb.append(play);}
- const light=document.createElement('span');light.className='memory-light';light.textContent='✦';el.append(light,thumb);dotLayer.append(el);
+ // Each tiny light follows the same color cycle, offset by one fifth of a cycle.
+ el.style.setProperty('--color-delay',`${-i*2.4}s`);
+ const light=document.createElement('span');light.className='memory-light';light.setAttribute('aria-hidden','true');el.append(light);dotLayer.append(el);
  const m={index,angle,y,r,el,x:r*Math.sin(angle),z:r*Math.cos(angle)};
  el.onclick=()=>{if(!started||mode!=='tree')return;selected=index;openPhoto();};return m;
 });
 let selectedDot=memories[0]; selected=selectedDot.index;
 function shortestAngle(a){return Math.atan2(Math.sin(a),Math.cos(a));}
 function focusDot(m){angleTarget=rotation+shortestAngle(-m.angle-rotation);turnLockUntil=performance.now()+650;handAnchor=null;filteredX=null;}
-function randomDot(){showMemoryPreviews(true);let choices=memories.filter(m=>!recent.includes(m.index)&&m!==selectedDot);if(!choices.length){recent=[];choices=memories.filter(m=>m!==selectedDot);}const m=choices[Math.floor(Math.random()*choices.length)];recent.push(m.index);focusDot(m);}
+function randomDot(){let choices=memories.filter(m=>!recent.includes(m.index)&&m!==selectedDot);if(!choices.length){recent=[];choices=memories.filter(m=>m!==selectedDot);}const m=choices[Math.floor(Math.random()*choices.length)];recent.push(m.index);focusDot(m);}
 // Each opening creates a fresh player. Keep the music paused until the video is closed.
 function clearLargeMedia(restoreMusic=true){
  const wrap=$('largePhoto'),old=activeVideo,shouldResume=resumeBackground;
@@ -61,7 +59,7 @@ function playVideoFromStart(v){
  try{v.currentTime=0;}catch(e){}
  v.play().catch(e=>{if(activeVideo!==v)return;$('largeCaption').textContent='Bấm ▶ để phát video nếu trình duyệt chặn tự động phát.';console.warn('Video autoplay:',e);});
 }
-function setMode(next){if(!unlocked||!started)return;mode=next;stage.classList.toggle('heart-mode',next==='heart');stage.classList.toggle('photo-mode',next==='photo');dotLayer.hidden=next!=='tree';$('treeHint').hidden=next!=='tree';$('stageStatus').textContent=({tree:'CHRISTMAS MAGIC',photo:'KỶ NIỆM CỦA TỤI MÌNH',heart:'THIỆP CHO AKIIU'})[next];handAnchor=null;filteredX=null;if(next==='tree'){showMemoryPreviews(false);angleTarget=rotation;if(photoDialog.open){clearLargeMedia();photoDialog.close();}if(cardDialog.open)cardDialog.close();}}
+function setMode(next){if(!unlocked||!started)return;mode=next;stage.classList.toggle('heart-mode',next==='heart');stage.classList.toggle('photo-mode',next==='photo');dotLayer.hidden=next!=='tree';$('treeHint').hidden=next!=='tree';$('stageStatus').textContent=({tree:'CHRISTMAS MAGIC',photo:'KỶ NIỆM CỦA TỤI MÌNH',heart:'THIỆP CHO AKIIU'})[next];handAnchor=null;filteredX=null;if(next==='tree'){angleTarget=rotation;if(photoDialog.open){clearLargeMedia();photoDialog.close();}if(cardDialog.open)cardDialog.close();}}
 function openPhoto(){if(!unlocked||!started||mode!=='tree'||cardDialog.open)return;angleTarget=rotation;const dot=memories.find(m=>m.index===selected);const r=dot.el.getBoundingClientRect();const dx=r.left+r.width/2-innerWidth/2,dy=r.top+r.height/2-innerHeight/2;photoDialog.style.setProperty('--zoom-x',dx+'px');photoDialog.style.setProperty('--zoom-y',dy+'px');setMode('photo');const v=renderLargeMedia();photoDialog.showModal();playVideoFromStart(v);}
 function openCard(){if(!unlocked||!started||!cameraRunning||cardDialog.open)return;if(photoDialog.open){clearLargeMedia();photoDialog.close();}setMode('heart');cardDialog.showModal();}
 photoDialog.addEventListener('close',()=>{if(photoDialog.open)return;clearLargeMedia();if(mode==='photo')setMode('tree');});
@@ -70,9 +68,9 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.datas
 for(const dlg of [photoDialog,cardDialog])dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
 // Optional mouse/touch fallback: directly rotate the sculpture, never a slide.
 const surface=$('scene');surface.addEventListener('pointerdown',e=>{if(!started||mode!=='tree')return;drag={x:e.clientX};surface.setPointerCapture(e.pointerId);});
-surface.addEventListener('pointermove',e=>{if(!drag||mode!=='tree')return;if(e.clientX!==drag.x)showMemoryPreviews(true);angleTarget+=(e.clientX-drag.x)*.012;drag.x=e.clientX;lastMotion=performance.now();});
+surface.addEventListener('pointermove',e=>{if(!drag||mode!=='tree')return;angleTarget+=(e.clientX-drag.x)*.012;drag.x=e.clientX;lastMotion=performance.now();});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,()=>drag=null);
-window.addEventListener('keydown',e=>{if(!started||mode!=='tree')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showMemoryPreviews(true);angleTarget+=(e.key==='ArrowRight'?1:-1)*.38;lastMotion=performance.now();}});
+window.addEventListener('keydown',e=>{if(!started||mode!=='tree')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angleTarget+=(e.key==='ArrowRight'?1:-1)*.38;lastMotion=performance.now();}});
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
 let mpLoad=null;
 function loadMediaPipe(){if(window.Hands)return Promise.resolve();if(mpLoad)return mpLoad;mpLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=MP+'hands.js';s.crossOrigin='anonymous';s.onload=()=>window.Hands?resolve():reject(new Error('MediaPipe không khởi tạo được'));s.onerror=()=>{s.remove();reject(new Error('Không tải được thư viện nhận diện'));};document.head.append(s);}).catch(e=>{mpLoad=null;throw e;});return mpLoad;}
@@ -82,10 +80,10 @@ function isHeart(a,b){const scale=(palm(a)+palm(b))/2;const ix=dist(a[8],b[8]),t
 function classify(hs){if(hs.length===2&&isHeart(hs[0],hs[1]))return 'heart';if(!hs.length)return 'none';if(hs.length>1)return 'none';const h=hs[0],p=palm(h),fingers=[[8,6],[12,10],[16,14],[20,18]];const extended=fingers.filter(([tip,pip])=>dist(h[tip],h[0])>dist(h[pip],h[0])+p*.20).length;const pinch=dist(h[4],h[8])/p;handX=1-h[9].x;if(pinch<.38&&extended>=1)return 'pinch';if(extended===0&&fingers.every(([tip])=>dist(h[tip],h[9])<p*1.18))return 'fist';if(extended===4&&pinch>.50)return 'open';return 'move';}
 const gestureNames={heart:'🫶 Trái tim',pinch:'👌 Khám phá đốm sáng',fist:'✊ Trở về cây thông',open:'✋ Mở kỷ niệm',move:'↔ Xoay cây thông',none:'Đang tìm bàn tay…'};
 function handleHands(results){if(!cameraRunning||!unlocked||!started)return;const hs=results.multiHandLandmarks||[],g=classify(hs),t=performance.now();$('trackingLabel').textContent=gestureNames[g];
- if(g==='move'&&mode==='tree'&&t>=turnLockUntil){if(handAnchor===null||t-trackingTime>250){filteredX=handX;handAnchor=handX;}else{const dt=Math.max(8,t-trackingTime);filteredX+=(handX-filteredX)*(1-Math.exp(-dt/85));const delta=filteredX-handAnchor;if(Math.abs(delta)>.0015){showMemoryPreviews(true);angleTarget+=delta*10;handAnchor=filteredX;lastMotion=t;}}trackingTime=t;}else{handAnchor=null;filteredX=null;}
+ if(g==='move'&&mode==='tree'&&t>=turnLockUntil){if(handAnchor===null||t-trackingTime>250){filteredX=handX;handAnchor=handX;}else{const dt=Math.max(8,t-trackingTime);filteredX+=(handX-filteredX)*(1-Math.exp(-dt/85));const delta=filteredX-handAnchor;if(Math.abs(delta)>.0015){angleTarget+=delta*10;handAnchor=filteredX;lastMotion=t;}}trackingTime=t;}else{handAnchor=null;filteredX=null;}
  if(g!==gestureCandidate){gestureCandidate=g;gestureSince=t;return;}if(t-gestureSince<(g==='heart'?480:g==='open'?320:240))return;
  if(g==='none'||g==='move'){lastGesture='';return;}if(g===lastGesture)return;lastGesture=g;
- if(g==='fist'){showMemoryPreviews(false);if(mode!=='tree')setMode('tree');return;}if(g==='heart'){openCard();return;}if(mode!=='tree')return;if(g==='pinch'){randomDot();return;}if(g==='open'){selected=selectedDot.index;openPhoto();}}
+ if(g==='fist'){if(mode!=='tree')setMode('tree');return;}if(g==='heart'){openCard();return;}if(mode!=='tree')return;if(g==='pinch'){randomDot();return;}if(g==='open'){selected=selectedDot.index;openPhoto();}}
 function stopCamera(){cameraGeneration++;cameraRunning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('video').srcObject=null;$('cameraBox').hidden=true;gestureCandidate='';lastGesture='';$('cameraBtn').disabled=false;$('cameraBtn').innerHTML='<span>✧</span> Cùng xem cây thông nha!!';$('cameraStatus').textContent='Camera đã tắt · kéo cây thông và bấm đốm sáng để xem.';}
 async function startCamera(){if(!unlocked)return;if(cameraRunning){stopCamera();return;}if(!started){started=true;$('gestureGuide').hidden=false;$('startHint').hidden=true;setMode('tree');focusDot(memories[0]);}if(music.paused)startMusic();if(!navigator.mediaDevices?.getUserMedia){$('cameraStatus').textContent='Camera cần HTTPS hoặc localhost. Em vẫn có thể kéo cây thông và bấm đốm sáng.';return;}const generation=++cameraGeneration;$('cameraBtn').disabled=true;$('cameraStatus').textContent='Đang xin quyền camera và tải phép màu…';try{const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});if(generation!==cameraGeneration){incoming.getTracks().forEach(t=>t.stop());return;}stream=incoming;await loadMediaPipe();if(generation!==cameraGeneration)return;const video=$('video');video.srcObject=stream;await video.play();if(generation!==cameraGeneration)return;if(!hands){hands=new window.Hands({locateFile:f=>MP+f});hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.60,minTrackingConfidence:.60});hands.onResults(handleHands);}cameraRunning=true;$('cameraBox').hidden=false;$('cameraBtn').disabled=false;$('cameraBtn').innerHTML='<span>◉</span> Tắt camera';$('cameraStatus').textContent='Camera đang bật · thả lỏng tay để xoay, xòe tay để mở kỷ niệm.';let lastFrame=0;const loop=async t=>{if(!cameraRunning||generation!==cameraGeneration)return;if(t-lastFrame>=42&&video.readyState>=2){lastFrame=t;try{await hands.send({image:video});}catch(e){console.warn(e);if(generation===cameraGeneration){stopCamera();$('cameraStatus').textContent='Không khởi tạo được nhận diện. Hãy thử bật lại camera.';}return;}}requestAnimationFrame(loop);};requestAnimationFrame(loop);}catch(e){if(generation!==cameraGeneration)return;stopCamera();$('cameraStatus').textContent='Không bật được camera. Kiểm tra quyền truy cập và mạng. Em vẫn có thể kéo cây thông và bấm đốm sáng.';console.warn(e);}}
 $('cameraBtn').onclick=startCamera;window.addEventListener('pagehide',()=>{clearLargeMedia(false);music.pause();stopCamera();});
@@ -121,7 +119,7 @@ if(started&&mode==='tree'){
  const old=projected.find(v=>v.m===selectedDot);
  if(!old||best.q[2]/best.m.r>old.q[2]/old.m.r+.075){selectedDot=best.m;selected=best.m.index;}
  for(const {m,q} of projected){const [x,y,z,ps]=q,depth=z/m.r,front=m===selectedDot;
-  m.el.style.left=x+'px';m.el.style.top=y+'px';m.el.style.setProperty('--depth-scale',String(.7+.3*(depth+1)/2));m.el.style.opacity=String(depth<-.12?.0:.6+.4*Math.max(0,depth));m.el.style.zIndex=String(20+Math.round(depth*10));m.el.classList.toggle('is-front',front);m.el.style.pointerEvents=depth<-.12?'none':'auto';m.el.tabIndex=depth<-.12?-1:0;
+  m.el.style.left=x+'px';m.el.style.top=y+'px';m.el.style.setProperty('--particle-size',`${Math.max(1.4,scale*ps*1.1).toFixed(2)}px`);m.el.style.opacity=String(depth<-.12?.0:.6+.4*Math.max(0,depth));m.el.style.zIndex=String(20+Math.round(depth*10));m.el.classList.toggle('is-front',front);m.el.style.pointerEvents=depth<-.12?'none':'auto';m.el.tabIndex=depth<-.12?-1:0;
  }
 }
 if(unlocked&&!started)ctx.clearRect(0,0,W,H);
