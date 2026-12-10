@@ -24,13 +24,15 @@ const dotLayer=$('memoryDots');
 const shuffled=CONFIG.media.map((_,i)=>i);
 for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
 const phase=Math.random()*Math.PI*2;
+// Shared helix geometry: the decorative bulbs and memory markers use exactly the same curve.
+function garlandAt(t){const angle=phase+t*Math.PI*2*5.3,y=-32+t*72,r=(1-t)*31+1.2;return {angle,y,r,x:r*Math.sin(angle),z:r*Math.cos(angle)};}
 const memories=shuffled.map((index,i)=>{
- const item=CONFIG.media[index], angle=phase+i*Math.PI*2/5, y=[-15,8,-4,18,-9][i], r=(1-(y+32)/72)*31+2.5;
+ const item=CONFIG.media[index], t=[.55,1.75,2.95,3.15,4.35][i]/5.3, position=garlandAt(t);
  const el=document.createElement('button');el.type='button';el.className='memory-dot';el.setAttribute('aria-label',`Mở ${item.caption}`);
  // Each tiny light follows the same color cycle, offset by one fifth of a cycle.
  el.style.setProperty('--color-delay',`${-i*2.4}s`);
  const light=document.createElement('span');light.className='memory-light';light.setAttribute('aria-hidden','true');el.append(light);dotLayer.append(el);
- const m={index,angle,y,r,el,x:r*Math.sin(angle),z:r*Math.cos(angle)};
+ const m={index,t,el,...position};
  el.onclick=()=>{if(!started||mode!=='tree')return;selected=index;openPhoto();};return m;
 });
 let selectedDot=memories[0]; selected=selectedDot.index;
@@ -90,28 +92,48 @@ $('cameraBtn').onclick=startCamera;window.addEventListener('pagehide',()=>{clear
 // Canvas 2D renderer projects a rotating 3D particle sculpture without WebGL.
 const canvas=$('scene'),ctx=canvas.getContext('2d'),snow=$('snow'),sc=snow.getContext('2d');let W=1,H=1,SW=1,SH=1,dpr=1,sdpr=1;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a);const TAU=Math.PI*2;
-const palette=['#ffeef3','#ffd4e2','#f5a8c1','#ed779e','#e84b79','#fffbf7'];
+const palette=['#0d613a','#147847','#1b8b50','#239d59','#32b66b','#67d58d','#b0efc0'];
 const particles=[];const count=reduced?950:2000;
 function heartPoint(){const a=rand(0,TAU),f=Math.sqrt(Math.random());return [16*Math.sin(a)**3*2.0*f,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*2.0*f+4,rand(-5,5)];}
 for(let i=0;i<count;i++){const t=Math.random(),y=-32+t*72,theta=rand(0,TAU),maxR=(1-t)*31+1.0,tiers=.82+.18*Math.cos(t*TAU*4),r=maxR*tiers*(.6+.4*Math.sqrt(Math.random()));const tree=[Math.cos(theta)*r,y,Math.sin(theta)*r];const a=rand(0,TAU),v=rand(-1,1),rr=rand(20,64),h=Math.sqrt(1-v*v);const explode=[rr*h*Math.cos(a),rr*v,rr*h*Math.sin(a)];particles.push({tree,explode,heart:heartPoint(),x:tree[0],y:tree[1],z:tree[2],r:rand(.24,.8),phase:rand(0,TAU),color:palette[Math.floor(rand(0,palette.length))],kind:i%21===0?'ornament':'light'});}
-// A dense spiral of tiny pearl-white lights wraps around the tree.
-for(let i=0;i<450;i++){const t=i/449,theta=t*TAU*5.3,r=(1-t)*31+1.2,tree=[Math.cos(theta)*r,-32+t*72,Math.sin(theta)*r];particles.push({tree,explode:[rand(-55,55),rand(-48,48),rand(-40,40)],heart:heartPoint(),x:tree[0],y:tree[1],z:tree[2],r:rand(.34,.64),phase:rand(0,TAU),color:i%4?'#fff0f4':'#ff9ab9',kind:'ribbon'});}
+// Warm champagne-gold fairy lights, following the same helix as the memories.
+const ribbonCount=reduced?300:600;
+for(let i=0;i<ribbonCount;i++){const t=i/(ribbonCount-1),g=garlandAt(t),tree=[g.x,g.y,g.z];particles.push({tree,explode:[rand(-55,55),rand(-48,48),rand(-40,40)],heart:heartPoint(),x:tree[0],y:tree[1],z:tree[2],r:rand(.27,.45),phase:rand(0,TAU),color:['#ffd080','#ffe4ad','#f2b85d','#fff2cf'][i%4],kind:'ribbon'});}
 const flakes=Array.from({length:reduced?22:90},()=>({x:Math.random(),y:Math.random(),r:rand(1,3.3),v:rand(.012,.036),phase:rand(0,TAU)}));
 const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:rand(.45,1.7),phase:rand(0,TAU)}));
 const gifts=[[-27,-35,7,12,'#ed8aac','#fff2f6'],[-16,-40,16,11,'#d94470','#ffd0df'],[21,-37,9,16,'#fae2e9','#d14c74'],[31,-36,4,10,'#e65f89','#fff4f6'],[8,-41,19,8,'#eea7bd','#fff3f5'],[-4,-38,10,13,'#f8d7e3','#c52e58']];
+// The original V11 five-point silhouette, with a narrow solid gold edge.
+const starOutline=Array.from({length:10},(_,j)=>{const a=Math.PI/2-j*Math.PI/5,r=5.3*(j%2?.43:1);return [Math.cos(a)*r,44+Math.sin(a)*r];});
+const starDepth=.55;
 function resize(){const b=canvas.getBoundingClientRect();W=Math.max(1,b.width);H=Math.max(1,b.height);dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);SW=innerWidth;SH=innerHeight;sdpr=Math.min(devicePixelRatio||1,2);snow.width=Math.round(SW*sdpr);snow.height=Math.round(SH*sdpr);sc.setTransform(sdpr,0,0,sdpr,0,0);}
 new ResizeObserver(resize).observe(stage);window.addEventListener('resize',resize);resize();
-function starShape(x,y,r,inner,points){ctx.beginPath();for(let j=0;j<points*2;j++){const a=j*Math.PI/points-Math.PI/2,s=j%2?inner:r;const xx=x+Math.cos(a)*s,yy=y+Math.sin(a)*s;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();}
+function drawRotatingStar(project,scale){
+ const [x,y]=project(0,44,0),r=scale*5.3;
+ const grd=ctx.createRadialGradient(x,y,0,x,y,r*3);grd.addColorStop(0,'#ffda65bb');grd.addColorStop(1,'#ffbf2400');ctx.fillStyle=grd;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);
+ const front=starOutline.map(([x,y])=>project(x,y,starDepth));
+ const back=starOutline.map(([x,y])=>project(x,y,-starDepth));
+ const faces=[{points:front,kind:'face'},{points:back,kind:'face'}];
+ for(let i=0;i<10;i++){const j=(i+1)%10;faces.push({points:[front[i],front[j],back[j],back[i]],kind:'edge',shade:i%2?'#bb7610':'#e8ae2f'});}
+ // Painter order and back-face culling keep the concave star solid even edge-on.
+ const avgDepth=f=>f.points.reduce((sum,p)=>sum+p[2],0)/f.points.length;
+ const area=pts=>pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
+ // Only the nearer broad face is needed; edge faces are drawn in depth order.
+ const near=avgDepth(faces[0])>=avgDepth(faces[1])?faces[0]:faces[1];
+ const edges=faces.slice(2); // choose outward-facing sides based on projected winding
+ const visible=edges.filter(f=>area(f.points)<-0.001);
+ const gold=ctx.createLinearGradient(x-r,y-r,x+r,y+r);gold.addColorStop(0,'#fff6ac');gold.addColorStop(.45,'#ffd747');gold.addColorStop(1,'#e7a21b');
+ for(const f of [...visible,near].sort((a,b)=>avgDepth(a)-avgDepth(b))){ctx.beginPath();f.points.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.kind==='face'?gold:f.shade;ctx.fill();ctx.strokeStyle=f.kind==='face'?'#fff1a0':'#e8ad39';ctx.lineWidth=f.kind==='face'?1:.5;ctx.stroke();}
+}
 function gift(x,y,s,c,ribbon){const w=s,h=s*.82,depth=s*.24;ctx.save();ctx.translate(x,y);ctx.fillStyle='#2b0b25';ctx.globalAlpha=.32;ctx.beginPath();ctx.ellipse(4,5,w*.72,h*.18,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.fillRect(-w/2,-h,w,h);ctx.fillStyle='#5c1b43';ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(w/2,-h);ctx.lineTo(w/2+depth,-h-depth*.55);ctx.lineTo(w/2+depth,-depth*.55);ctx.lineTo(w/2,0);ctx.closePath();ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-w/2,-h);ctx.lineTo(-w/2+depth,-h-depth*.55);ctx.lineTo(w/2+depth,-h-depth*.55);ctx.lineTo(w/2,-h);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.22;ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=ribbon;ctx.fillRect(-w*.085,-h,w*.17,h);ctx.fillRect(-w/2,-h*.60,w,h*.16);ctx.strokeStyle=ribbon;ctx.lineWidth=Math.max(1,s*.045);ctx.beginPath();ctx.moveTo(0,-h);ctx.bezierCurveTo(-w*.7,-h-s*.4,-w*.5,-h-s*.56,0,-h);ctx.bezierCurveTo(w*.5,-h-s*.56,w*.7,-h-s*.4,0,-h);ctx.stroke();ctx.restore();}
 let last=performance.now();function frame(t){const dt=Math.min(.035,Math.max(0,(t-last)/1000));last=t;const time=t/1000;ctx.clearRect(0,0,W,H);const scale=Math.min(W/110,H/123),cx=W/2,cy=H*.46;
 for(const s of stars){ctx.globalAlpha=.15+.42*(.5+.5*Math.sin(time*1.4+s.phase));ctx.fillStyle='#ffe7f0';ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,TAU);ctx.fill();}ctx.globalAlpha=1;
 const target=mode==='heart'?'heart':'tree';const blend=1-Math.exp(-dt*4.5);if(!started&&!reduced){angleTarget+=dt*.24;}if(mode==='tree')rotation+=(angleTarget-rotation)*(1-Math.exp(-dt*9));else if(mode==='heart')rotation+=shortestAngle(-rotation)*blend;
 const cos=Math.cos(rotation),sin=Math.sin(rotation),project=(x,y,z)=>{const xx=x*cos+z*sin,zz=z*cos-x*sin,p=120/(120-zz*.55);return [cx+xx*scale*p,cy-y*scale*p,zz,p];};
-const ground=project(0,-40,0);const glow=ctx.createRadialGradient(cx,ground[1],0,cx,ground[1],scale*45);glow.addColorStop(0,'#ffb4cc39');glow.addColorStop(1,'#ffb4cc00');ctx.fillStyle=glow;ctx.save();ctx.translate(cx,ground[1]);ctx.scale(1,.32);ctx.translate(-cx,-ground[1]);ctx.fillRect(cx-scale*48,ground[1]-scale*48,scale*96,scale*96);ctx.restore();
+const ground=project(0,-40,0);const glow=ctx.createRadialGradient(cx,ground[1],0,cx,ground[1],scale*45);glow.addColorStop(0,'#8cf0a639');glow.addColorStop(1,'#8cf0a600');ctx.fillStyle=glow;ctx.save();ctx.translate(cx,ground[1]);ctx.scale(1,.32);ctx.translate(-cx,-ground[1]);ctx.fillRect(cx-scale*48,ground[1]-scale*48,scale*96,scale*96);ctx.restore();
 const visible=[];for(const p of particles){const dst=p[target];p.x+=(dst[0]-p.x)*blend;p.y+=(dst[1]-p.y)*blend;p.z+=(dst[2]-p.z)*blend;const q=project(p.x,p.y,p.z);visible.push({p,q});}visible.sort((a,b)=>a.q[2]-b.q[2]);
-for(const {p,q} of visible){const [x,y,z,ps]=q,tw=reduced?.85:.68+.32*Math.sin(time*2.5+p.phase),r=Math.max(.7,p.r*scale*ps);ctx.globalAlpha=(mode==='album'?.35:1)*(.52+.48*tw)*(.68+.32*(z+65)/130);ctx.fillStyle=p.color;if(p.kind==='ornament'){ctx.beginPath();ctx.arc(x,y,r*2.3,0,TAU);ctx.fill();ctx.fillStyle='#fff4f9';ctx.globalAlpha*=.7;ctx.beginPath();ctx.arc(x-r*.6,y-r*.6,r*.57,0,TAU);ctx.fill();}else{ctx.beginPath();ctx.arc(x,y,r*(p.kind==='ribbon'?1.2:1),0,TAU);ctx.fill();if(p.kind==='ribbon'&&p.phase>5.8){ctx.globalAlpha*=.22;ctx.beginPath();ctx.arc(x,y,r*3.1,0,TAU);ctx.fill();}}}ctx.globalAlpha=1;
+for(const {p,q} of visible){const [x,y,z,ps]=q,tw=reduced?.85:.68+.32*Math.sin(time*2.5+p.phase),r=Math.max(.7,p.r*scale*ps);ctx.globalAlpha=(mode==='album'?.35:1)*(.52+.48*tw)*(.68+.32*(z+65)/130);ctx.fillStyle=p.color;if(p.kind==='ornament'){ctx.beginPath();ctx.arc(x,y,r*2.3,0,TAU);ctx.fill();ctx.fillStyle='#c5f5d4';ctx.globalAlpha*=.65;ctx.beginPath();ctx.arc(x-r*.6,y-r*.6,r*.57,0,TAU);ctx.fill();}else{ctx.beginPath();ctx.arc(x,y,r*(p.kind==='ribbon'?1.2:1),0,TAU);ctx.fill();if(p.kind==='ribbon'&&p.phase>5.8){ctx.globalAlpha*=.22;ctx.beginPath();ctx.arc(x,y,r*3.1,0,TAU);ctx.fill();}}}ctx.globalAlpha=1;
 if(mode==='album'){for(let i=0;i<gifts.length;i++){const a=i*TAU/gifts.length+time*.22;const gx=cx+Math.cos(a)*W*.37,gy=cy+Math.sin(a)*H*.30;ctx.globalAlpha=.7;gift(gx,gy,scale*4.8,gifts[i][4],gifts[i][5]);}ctx.globalAlpha=1;}
-if(mode!=='heart'){const [x,y]=project(0,44,0),r=scale*5.3;const grd=ctx.createRadialGradient(x,y,0,x,y,r*3);grd.addColorStop(0,'#ffda65bb');grd.addColorStop(1,'#ffbf2400');ctx.fillStyle=grd;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);starShape(x,y,r,r*.43,5);const gold=ctx.createLinearGradient(x-r,y-r,x+r,y+r);gold.addColorStop(0,'#fff6ac');gold.addColorStop(.45,'#ffd747');gold.addColorStop(1,'#e7a21b');ctx.fillStyle=gold;ctx.fill();ctx.strokeStyle='#fff1a0';ctx.lineWidth=1;ctx.stroke();for(const [gx,gy,gz,s,c,rb] of gifts){const [px,py]=[cx+gx*scale,cy-gy*scale+gz*.12*scale];gift(px,py,s*scale*.75,c,rb);}}
+if(mode!=='heart'){drawRotatingStar(project,scale);for(const [gx,gy,gz,s,c,rb] of gifts){const [px,py]=[cx+gx*scale,cy-gy*scale+gz*.12*scale];gift(px,py,s*scale*.75,c,rb);}}
 // The memories are attached to the tree surface, not a horizontal carousel.
 if(started&&mode==='tree'){
  const projected=memories.map(m=>({m,q:project(m.x,m.y,m.z)}));
